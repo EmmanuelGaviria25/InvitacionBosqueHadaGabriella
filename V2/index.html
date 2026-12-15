@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#24181e">
+  <title>El Bosque Encantado de Gabriella — Invitación</title>
+  <meta name="description" content="¡Te espero para celebrar mi Primer Añito! Abre este cuento mágico del Jardín Encantado de Gabriella.">
+  <link rel="canonical" href="https://emmanuelgaviria25.github.io/InvitacionBosqueHadaGabriella/V2/">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+
+  <!-- Open Graph / WhatsApp / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="El Bosque Encantado de Gabriella">
+  <meta property="og:url" content="https://emmanuelgaviria25.github.io/InvitacionBosqueHadaGabriella/V2/">
+  <meta property="og:title" content="El Bosque Encantado de Gabriella — Mi Primer Añito">
+  <meta property="og:description" content="¡Te espero para celebrar mi Primer Añito! Sábado, 16 de Enero del 2027 · 2:00 PM en El Jardín Encantado.">
+  <meta property="og:image" content="https://emmanuelgaviria25.github.io/InvitacionBosqueHadaGabriella/V2/favicon.png">
+  <meta property="og:image:alt" content="El Bosque Encantado de Gabriella — Mi Primer Añito">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="El Bosque Encantado de Gabriella — Mi Primer Añito">
+  <meta name="twitter:description" content="¡Te espero para celebrar mi Primer Añito! Sábado, 16 de Enero del 2027 · 2:00 PM en El Jardín Encantado.">
+  <meta name="twitter:image" content="https://emmanuelgaviria25.github.io/InvitacionBosqueHadaGabriella/V2/favicon.png">
+  <meta name="twitter:image:alt" content="El Bosque Encantado de Gabriella — Mi Primer Añito">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="ambient-bg" aria-hidden="true">
+    <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  </div>
+
+  <main class="theater">
+    <section id="stage" class="stage" role="region" aria-label="Historia interactiva de Gabriella">
+      <div id="video-stack" class="video-stack">
+        <video
+          id="scene-video-0"
+          class="scene-video is-active"
+          src="videos/Top-down_cinematic_slow_zoom-in_toward_cb50fce2.mp4"
+          preload="auto"
+          playsinline
+          webkit-playsinline
+          disablepictureinpicture
+          controlslist="nodownload noplaybackrate"
+        ></video>
+        <video
+          id="scene-video-1"
+          class="scene-video"
+          src="videos/Close-up_angled_shot_where_a_ecfc119a.mp4"
+          preload="auto"
+          playsinline
+          webkit-playsinline
+          disablepictureinpicture
+          controlslist="nodownload noplaybackrate"
+        ></video>
+        <video
+          id="scene-video-2"
+          class="scene-video"
+          src="videos/Wide_high-angle_smooth_camera_pan_4cf43270.mp4"
+          preload="auto"
+          playsinline
+          webkit-playsinline
+          disablepictureinpicture
+          controlslist="nodownload noplaybackrate"
+        ></video>
+        <video
+          id="scene-video-3"
+          class="scene-video"
+          src="videos/Close-up,_gentle_slow_zoom_onto_b161f5c5.mp4"
+          preload="auto"
+          playsinline
+          webkit-playsinline
+          disablepictureinpicture
+          controlslist="nodownload noplaybackrate"
+        ></video>
+        <video
+          id="scene-video-4"
+          class="scene-video"
+          src="videos/First-person_camera_transition_smoothly_moving_530981a9.mp4"
+          preload="auto"
+          playsinline
+          webkit-playsinline
+          disablepictureinpicture
+          controlslist="nodownload noplaybackrate"
+        ></video>
+        <video
+          id="scene-video-5"
+          class="scene-video"
+          src="videos/Low-angle,_close-up_tracking_shot_of_ad237418.mp4"
+          preload="auto"
+          playsinline
+          webkit-playsinline
+          disablepictureinpicture
+          controlslist="nodownload noplaybackrate"
+        ></video>
+        <video
+          id="scene-video-6"
+          class="scene-video"
+          src="videos/Smooth,_slow_settling_camera_shot_f1000f30.mp4"
+          preload="auto"
+          playsinline
+          webkit-playsinline
+          disablepictureinpicture
+          controlslist="nodownload noplaybackrate"
+        ></video>
+      </div>
+
+      <canvas id="sparkle-canvas" class="sparkle-canvas" aria-hidden="true"></canvas>
+
+      <div id="scene-loader" class="scene-loader" hidden aria-hidden="true">
+        <span class="loader-star">
+          <svg class="ui-icon loader-star-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>
+          </svg>
+        </span>
+      </div>
+
+      <header id="top-hud" class="top-hud">
+        <div class="hud-left">
+          <div id="scene-dots" class="scene-dots" role="navigation" aria-label="Escenas de la historia">
+            <button type="button" class="scene-dot is-active" data-scene="0" aria-label="Escena 1: Portada del libro encantado" aria-current="step">1</button>
+            <button type="button" class="scene-dot" data-scene="1" aria-label="Escena 2: Jardín mágico desplegable">2</button>
+            <button type="button" class="scene-dot" data-scene="2" aria-label="Escena 3: ¡Hola! Soy Gaby">3</button>
+            <button type="button" class="scene-dot" data-scene="3" aria-label="Escena 4: Arco de rosas en el jardín">4</button>
+            <button type="button" class="scene-dot" data-scene="4" aria-label="Escena 5: La varita de estrella">5</button>
+            <button type="button" class="scene-dot" data-scene="5" aria-label="Escena 6: Camino a la invitación">6</button>
+            <button type="button" class="scene-dot" data-scene="6" aria-label="Escena 7: Invitación final">7</button>
+          </div>
+          <span id="scene-counter" class="scene-counter">1 / 7</span>
+        </div>
+
+        <div class="hud-right">
+          <button type="button" id="btn-mute" class="icon-btn" aria-pressed="false" aria-label="Silenciar sonido" title="Silenciar o activar sonido">
+            <svg id="icon-sound-on" class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-sound-off" class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="22" y1="9" x2="16" y2="15"/>
+              <line x1="16" y1="9" x2="22" y2="15"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-clean-view" class="icon-btn" hidden aria-pressed="false" aria-label="Vista limpia" title="Ocultar controles para ver o capturar">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <button type="button" id="btn-restore-hud" class="restore-hud-btn" hidden aria-label="Mostrar controles">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span>Mostrar controles</span>
+      </button>
+
+      <div id="intro-overlay" class="intro-overlay">
+        <div class="intro-card">
+          <p class="intro-tagline">Un cuento mágico te espera</p>
+          <button type="button" id="btn-start" class="btn-enchanted">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+              <path d="M20 3v4"/>
+              <path d="M22 5h-4"/>
+              <path d="M4 17v2"/>
+              <path d="M5 18H3"/>
+            </svg>
+            <span>Comenzar la historia</span>
+          </button>
+          <p class="intro-hint">Con sonido mágico · Reproducción continua hasta la invitación</p>
+        </div>
+      </div>
+
+      <footer id="bottom-hud" class="bottom-hud" hidden>
+        <div id="final-actions" class="final-actions">
+          <button type="button" id="btn-rsvp" class="btn-final-primary">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <span>Detalles</span>
+          </button>
+          <button type="button" id="btn-replay-all" class="btn-final-secondary">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Repetir cuento</span>
+          </button>
+        </div>
+      </footer>
+
+      <div id="rsvp-modal" class="rsvp-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+        <div class="modal-backdrop" data-close-modal="true"></div>
+        <div class="modal-card">
+          <button type="button" id="btn-close-modal" class="modal-close" aria-label="Cerrar detalles">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+          <p class="modal-eyebrow">Primer Añito</p>
+          <h2 id="modal-title" class="modal-title">El Bosque Encantado de Gabriella</h2>
+          <p class="modal-subtitle">¡Te espero para celebrar mi Primer Añito!</p>
+
+          <dl class="details-list">
+            <div class="detail-row">
+              <dt>
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <span>Fecha</span>
+              </dt>
+              <dd>Sábado, 16 de Enero del 2027</dd>
+            </div>
+            <div class="detail-row">
+              <dt>
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span>Hora</span>
+              </dt>
+              <dd>2:00 PM</dd>
+            </div>
+            <div class="detail-row">
+              <dt>
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span>Lugar</span>
+              </dt>
+              <dd>El Jardín Encantado</dd>
+            </div>
+          </dl>
+
+          <p class="modal-closing">¡No faltes a este día lleno de magia!</p>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-download-ics" class="modal-btn modal-btn-primary">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+                <line x1="12" y1="14" x2="12" y2="18"/>
+                <line x1="10" y1="16" x2="14" y2="16"/>
+              </svg>
+              <span>Guardar en calendario (.ics)</span>
+            </button>
+            <button type="button" id="btn-copy-details" class="modal-btn modal-btn-secondary">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Copiar invitación</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </section>
+  </main>
+
+  <audio id="bg-music" src="cree-y-atrevete-letra.mp3" preload="auto" loop></audio>
+  <script src="app.js"></script>
+</body>
+</html>
