@@ -5,7 +5,7 @@
   var BG_MUSIC_SRC = 'bg-music.mp3';
   var COVER_IMG_SRC = 'cover.jpg';
   var LOCATION_URL = 'https://www.google.com/maps/place/Villa+Cami/@6.3932338,-75.4689843,236m/data=!3m1!1e3!4m12!1m5!3m4!2zNsKwMjMnMzUuOSJOIDc1wrAyOCcwNy44Ilc!8m2!3d6.3933091!4d-75.4688416!3m5!1s0x8e443b9ae0089347:0x5af5819abb3018fc!8m2!3d6.3930247!4d-75.4687968!16s%2Fg%2F11qbr9wfb4?hl=es&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D';
-  var VIDEO_ESTIMATED_BYTES = 8496560;
+  var VIDEO_ESTIMATED_BYTES = 8470804;
   var AUDIO_ESTIMATED_BYTES = 2211075;
 
   var SCENES = [
