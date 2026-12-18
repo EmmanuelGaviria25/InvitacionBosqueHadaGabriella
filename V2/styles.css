@@ -741,8 +741,8 @@ body {
 
 .preloader-emblem {
   position: relative;
-  width: 76px;
-  height: 76px;
+  width: 116px;
+  height: 116px;
   display: grid;
   place-items: center;
   margin-bottom: 4px;
@@ -760,17 +760,19 @@ body {
 }
 
 .preloader-ring-inner {
-  inset: 9px;
+  inset: 7px;
   border: 1px solid rgba(253, 226, 230, 0.36);
   box-shadow: 0 0 18px rgba(235, 168, 180, 0.24), inset 0 0 12px rgba(245, 219, 200, 0.16);
   animation: preloaderRingCCW 10s linear infinite;
 }
 
-.preloader-star-svg {
-  width: 28px;
-  height: 28px;
-  color: var(--rose-bright);
-  filter: drop-shadow(0 0 8px rgba(253, 226, 230, 0.7));
+.preloader-logo {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 18px rgba(253, 226, 230, 0.42);
   animation: preloaderStarPulse 2.4s ease-in-out infinite;
 }
 
@@ -943,7 +945,7 @@ body {
   .bottom-hud,
   .loader-star,
   .preloader-ring,
-  .preloader-star-svg,
+  .preloader-logo,
   .preloader-dust {
     animation: none;
   }
