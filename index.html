@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1c14">
+  <meta name="theme-color" content="#24181e">
   <title>El Bosque Encantado de Gabriella — Invitación</title>
   <meta name="description" content="Acompáñanos a celebrar el Primer Añito de Gabriella. Abre este cuento mágico para descubrir tu invitación.">
   <link rel="canonical" href="https://emmanuelgaviria25.github.io/InvitacionBosqueHadaGabriella/">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="preload" as="image" href="cover.jpg">
   <link itemprop="thumbnailUrl" href="https://emmanuelgaviria25.github.io/InvitacionBosqueHadaGabriella/og-preview.jpg">
 
   <!-- Open Graph / WhatsApp / Facebook -->
@@ -46,66 +47,22 @@
     <section id="stage" class="stage" role="region" aria-label="Historia interactiva de Gabriella">
       <div id="video-stack" class="video-stack">
         <video
-          id="scene-video-0"
+          id="story-video"
           class="scene-video is-active"
-          src="1-Subtle_top-down_camera_push-in_toward_f68a7fec.mp4"
           poster="cover.jpg"
           preload="auto"
           playsinline
           webkit-playsinline
+          x-webkit-airplay="deny"
           disablepictureinpicture
           controlslist="nodownload noplaybackrate"
         ></video>
-        <video
-          id="scene-video-1"
-          class="scene-video"
-          src="2-Dynamic_magical_burst_as_the_4d39ce3f.mp4"
-          preload="auto"
-          playsinline
-          webkit-playsinline
-          disablepictureinpicture
-          controlslist="nodownload noplaybackrate"
-        ></video>
-        <video
-          id="scene-video-2"
-          class="scene-video"
-          src="3-Fast-paced_close-up_of_the_open_95655053.mp4"
-          preload="auto"
-          playsinline
-          webkit-playsinline
-          disablepictureinpicture
-          controlslist="nodownload noplaybackrate"
-        ></video>
-        <video
-          id="scene-video-3"
-          class="scene-video"
-          src="4-Camera_glides_smoothly_forward_through_448ed133.mp4"
-          preload="auto"
-          playsinline
-          webkit-playsinline
-          disablepictureinpicture
-          controlslist="nodownload noplaybackrate"
-        ></video>
-        <video
-          id="scene-video-4"
-          class="scene-video"
-          src="5-Smooth,_joyful_transition_in_a_4e599361.mp4"
-          preload="auto"
-          playsinline
-          webkit-playsinline
-          disablepictureinpicture
-          controlslist="nodownload noplaybackrate"
-        ></video>
-        <video
-          id="scene-video-5"
-          class="scene-video"
-          src="6-Gentle,_steady_top-down_view_of_5de0ea31.mp4"
-          preload="auto"
-          playsinline
-          webkit-playsinline
-          disablepictureinpicture
-          controlslist="nodownload noplaybackrate"
-        ></video>
+        <img
+          id="cover-poster"
+          class="cover-poster"
+          src="cover.jpg"
+          alt="Portada del libro mágico El Bosque Encantado de Gabriella"
+        >
       </div>
 
       <canvas id="sparkle-canvas" class="sparkle-canvas" aria-hidden="true"></canvas>
@@ -185,8 +142,21 @@
               <rect x="2" y="4" width="20" height="16" rx="2"/>
               <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
             </svg>
-            <span>Detalles y RSVP</span>
+            <span>Detalles</span>
           </button>
+          <a
+            id="btn-map"
+            class="btn-final-secondary"
+            href="https://www.google.com/maps/place/Villa+Cami/@6.3932338,-75.4689843,236m/data=!3m1!1e3!4m12!1m5!3m4!2zNsKwMjMnMzUuOSJOIDc1wrAyOCcwNy44Ilc!8m2!3d6.3933091!4d-75.4688416!3m5!1s0x8e443b9ae0089347:0x5af5819abb3018fc!8m2!3d6.3930247!4d-75.4687968!16s%2Fg%2F11qbr9wfb4?hl=es&amp;entry=ttu&amp;g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span>Ubicación</span>
+          </a>
           <button type="button" id="btn-replay-all" class="btn-final-secondary">
             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
@@ -241,7 +211,10 @@
                 </svg>
                 <span>Lugar</span>
               </dt>
-              <dd>Jardín Mágico de Eventos<br><span class="detail-sub">Av. del Bosque #742</span></dd>
+              <dd>
+                Villa Cami<br>
+                <a class="detail-map-link" href="https://www.google.com/maps/place/Villa+Cami/@6.3932338,-75.4689843,236m/data=!3m1!1e3!4m12!1m5!3m4!2zNsKwMjMnMzUuOSJOIDc1wrAyOCcwNy44Ilc!8m2!3d6.3933091!4d-75.4688416!3m5!1s0x8e443b9ae0089347:0x5af5819abb3018fc!8m2!3d6.3930247!4d-75.4687968!16s%2Fg%2F11qbr9wfb4?hl=es&amp;entry=ttu&amp;g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Ver en Google Maps ↗</a>
+              </dd>
             </div>
             <div class="detail-row">
               <dt>
@@ -252,26 +225,44 @@
               </dt>
               <dd>Un toque de magia</dd>
             </div>
-            <div class="detail-row">
-              <dt>
-                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
-                </svg>
-                <span>RSVP</span>
-              </dt>
-              <dd>555-1234</dd>
-            </div>
           </dl>
 
           <p class="modal-closing">¡Te esperamos para compartir una tarde llena de magia!</p>
 
           <div class="modal-actions">
-            <a class="modal-btn modal-btn-primary" href="tel:5551234">
+            <a class="modal-btn modal-btn-primary" href="https://www.google.com/maps/place/Villa+Cami/@6.3932338,-75.4689843,236m/data=!3m1!1e3!4m12!1m5!3m4!2zNsKwMjMnMzUuOSJOIDc1wrAyOCcwNy44Ilc!8m2!3d6.3933091!4d-75.4688416!3m5!1s0x8e443b9ae0089347:0x5af5819abb3018fc!8m2!3d6.3930247!4d-75.4687968!16s%2Fg%2F11qbr9wfb4?hl=es&amp;entry=ttu&amp;g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">
               <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                <circle cx="12" cy="10" r="3"/>
               </svg>
-              <span>Llamar / RSVP (555-1234)</span>
+              <span>Cómo llegar (Google Maps)</span>
             </a>
+            <div class="modal-wa-row">
+              <a
+                class="modal-btn modal-btn-whatsapp"
+                href="https://wa.me/573147360285?text=%C2%A1Hola!%20Confirmo%20mi%20asistencia%20al%20Primer%20A%C3%B1ito%20de%20Gabriella%20en%20El%20Bosque%20Encantado%20%E2%9C%A8"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Confirmar asistencia por WhatsApp con Mamá"
+              >
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                </svg>
+                <span>Mamá</span>
+              </a>
+              <a
+                class="modal-btn modal-btn-whatsapp"
+                href="https://wa.me/573136029181?text=%C2%A1Hola!%20Confirmo%20mi%20asistencia%20al%20Primer%20A%C3%B1ito%20de%20Gabriella%20en%20El%20Bosque%20Encantado%20%E2%9C%A8"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Confirmar asistencia por WhatsApp con Papá"
+              >
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                </svg>
+                <span>Papá</span>
+              </a>
+            </div>
             <button type="button" id="btn-copy-details" class="modal-btn modal-btn-secondary">
               <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="9" y="9" width="13" height="13" rx="2"/>
@@ -295,10 +286,42 @@
       </div>
 
       <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <div id="preloader" class="preloader" role="status" aria-live="polite" aria-label="Cargando la invitación mágica">
+        <div class="preloader-ambient" aria-hidden="true">
+          <span class="preloader-dust dust-1"></span>
+          <span class="preloader-dust dust-2"></span>
+          <span class="preloader-dust dust-3"></span>
+          <span class="preloader-dust dust-4"></span>
+          <span class="preloader-dust dust-5"></span>
+          <span class="preloader-dust dust-6"></span>
+        </div>
+        <div class="preloader-card">
+          <div class="preloader-emblem" aria-hidden="true">
+            <div class="preloader-ring preloader-ring-outer"></div>
+            <div class="preloader-ring preloader-ring-inner"></div>
+            <svg class="preloader-star-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>
+            </svg>
+          </div>
+          <p class="preloader-eyebrow">Primer Añito</p>
+          <h1 class="preloader-title">El Bosque Encantado<br>de Gabriella</h1>
+          <div class="preloader-progress-wrap">
+            <div class="preloader-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="preloader-progressbar">
+              <div class="preloader-bar-fill" id="preloader-bar-fill"></div>
+            </div>
+            <div class="preloader-meta">
+              <span id="preloader-status" class="preloader-status">Preparando el libro mágico...</span>
+              <span id="preloader-percent" class="preloader-percent">0%</span>
+            </div>
+          </div>
+          <button type="button" id="btn-preloader-retry" class="preloader-retry-btn" hidden>Reintentar carga</button>
+        </div>
+      </div>
     </section>
   </main>
 
-  <audio id="bg-music" src="cree-y-atrevete-letra.mp3" preload="auto" loop></audio>
+  <audio id="bg-music" preload="auto" loop></audio>
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,37 +1,20 @@
 (function () {
   'use strict';
 
+  var STORY_VIDEO_SRC = 'story.mp4';
+  var BG_MUSIC_SRC = 'bg-music.mp3';
+  var COVER_IMG_SRC = 'cover.jpg';
+  var LOCATION_URL = 'https://www.google.com/maps/place/Villa+Cami/@6.3932338,-75.4689843,236m/data=!3m1!1e3!4m12!1m5!3m4!2zNsKwMjMnMzUuOSJOIDc1wrAyOCcwNy44Ilc!8m2!3d6.3933091!4d-75.4688416!3m5!1s0x8e443b9ae0089347:0x5af5819abb3018fc!8m2!3d6.3930247!4d-75.4687968!16s%2Fg%2F11qbr9wfb4?hl=es&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D';
+  var VIDEO_ESTIMATED_BYTES = 8496560;
+  var AUDIO_ESTIMATED_BYTES = 2211075;
+
   var SCENES = [
-    {
-      index: 0,
-      src: '1-Subtle_top-down_camera_push-in_toward_f68a7fec.mp4',
-      title: 'El libro encantado'
-    },
-    {
-      index: 1,
-      src: '2-Dynamic_magical_burst_as_the_4d39ce3f.mp4',
-      title: 'La chispa mágica'
-    },
-    {
-      index: 2,
-      src: '3-Fast-paced_close-up_of_the_open_95655053.mp4',
-      title: 'Páginas del bosque'
-    },
-    {
-      index: 3,
-      src: '4-Camera_glides_smoothly_forward_through_448ed133.mp4',
-      title: 'Gabriella en el bosque'
-    },
-    {
-      index: 4,
-      src: '5-Smooth,_joyful_transition_in_a_4e599361.mp4',
-      title: 'La varita mágica'
-    },
-    {
-      index: 5,
-      src: '6-Gentle,_steady_top-down_view_of_5de0ea31.mp4',
-      title: 'Invitación'
-    }
+    { index: 0, start: 0.0, end: 4.0, title: 'El libro encantado' },
+    { index: 1, start: 4.0, end: 8.0, title: 'La chispa mágica' },
+    { index: 2, start: 8.0, end: 11.0, title: 'Páginas del bosque' },
+    { index: 3, start: 11.0, end: 16.0, title: 'Gabriella en el bosque' },
+    { index: 4, start: 16.0, end: 23.0, title: 'La varita mágica' },
+    { index: 5, start: 23.0, end: 29.0, title: 'Invitación' }
   ];
 
   var INVITATION_TEXT = [
@@ -40,9 +23,9 @@
     '',
     'Fecha: Sábado, 14 de Marzo',
     'Hora: 4:00 PM',
-    'Lugar: Jardín Mágico de Eventos (Av. del Bosque #742)',
+    'Lugar: Villa Cami',
+    'Ubicación: ' + LOCATION_URL,
     'Dress Code: Un toque de magia',
-    'Confirmar asistencia (RSVP): 555-1234',
     '',
     '¡Te esperamos para compartir una tarde llena de magia!'
   ].join('\n');
@@ -52,10 +35,9 @@
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var stage = document.getElementById('stage');
+  var storyVideo = document.getElementById('story-video');
+  var coverPoster = document.getElementById('cover-poster');
   var bgMusic = document.getElementById('bg-music');
-  var videos = SCENES.map(function (s) {
-    return document.getElementById('scene-video-' + s.index);
-  });
   var dots = Array.prototype.slice.call(document.querySelectorAll('#scene-dots .scene-dot'));
   var sceneCounter = document.getElementById('scene-counter');
   var introOverlay = document.getElementById('intro-overlay');
@@ -75,18 +57,28 @@
   var btnDownloadIcs = document.getElementById('btn-download-ics');
   var toastEl = document.getElementById('toast');
 
+  var preloader = document.getElementById('preloader');
+  var preloaderBarFill = document.getElementById('preloader-bar-fill');
+  var preloaderProgressbar = document.getElementById('preloader-progressbar');
+  var preloaderStatus = document.getElementById('preloader-status');
+  var preloaderPercent = document.getElementById('preloader-percent');
+  var btnPreloaderRetry = document.getElementById('btn-preloader-retry');
+
   var state = {
+    ready: false,
     started: false,
     currentIndex: 0,
     maxReached: 0,
     isEnded: false,
     isMuted: false,
     cleanView: false,
-    transitionToken: 0,
-    handoffInFlightForToken: -1,
-    endWatchRaf: null,
-    prewarmTimer: null,
-    toastTimer: null
+    coverHidden: false,
+    pendingSeekTime: null,
+    seekTargetIndex: null,
+    syncRaf: null,
+    toastTimer: null,
+    videoBlobUrl: null,
+    audioBlobUrl: null
   };
 
   /* -------------------- Sparkle & Firefly Canvas Engine -------------------- */
@@ -97,7 +89,12 @@
     var sparkleCtx = sparkleCanvas ? sparkleCanvas.getContext('2d') : null;
     var fireflies = [];
     var bursts = [];
-    var rafId = null;
+    var ambientRafId = null;
+    var sparkleRafId = null;
+
+    function isAmbientVisible() {
+      return !!(ambientCanvas && stage && window.innerWidth > 540 && stage.clientWidth < window.innerWidth);
+    }
 
     function resizeCanvases() {
       if (ambientCanvas) {
@@ -108,6 +105,7 @@
         sparkleCanvas.width = stage.clientWidth;
         sparkleCanvas.height = stage.clientHeight;
       }
+      syncAmbientLoop();
     }
 
     function initFireflies() {
@@ -120,13 +118,89 @@
           r: 1.2 + Math.random() * 2.2,
           vx: (Math.random() - 0.5) * 0.25,
           vy: -0.12 - Math.random() * 0.25,
-          phase: Math.random() * Math.PI * 2
+          phase: Math.random() * Math.PI * 2,
+          rose: i % 2 === 0
         });
       }
     }
 
+    function tickAmbient() {
+      if (reducedMotion || document.hidden || !isAmbientVisible() || !ambientCtx || !ambientCanvas) {
+        ambientRafId = null;
+        return;
+      }
+      ambientCtx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+      for (var i = 0; i < fireflies.length; i++) {
+        var f = fireflies[i];
+        f.x += f.vx;
+        f.y += f.vy;
+        f.phase += 0.025;
+        if (f.y < -10) f.y = ambientCanvas.height + 10;
+        if (f.x < -10) f.x = ambientCanvas.width + 10;
+        if (f.x > ambientCanvas.width + 10) f.x = -10;
+        var alpha = 0.22 + 0.35 * (0.5 + 0.5 * Math.sin(f.phase));
+        ambientCtx.beginPath();
+        ambientCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ambientCtx.fillStyle = (f.rose ? 'rgba(255, 200, 214, ' : 'rgba(255, 232, 208, ') + alpha.toFixed(3) + ')';
+        ambientCtx.fill();
+      }
+      ambientRafId = window.requestAnimationFrame(tickAmbient);
+    }
+
+    function syncAmbientLoop() {
+      if (reducedMotion || document.hidden || !isAmbientVisible()) {
+        if (ambientRafId !== null) {
+          window.cancelAnimationFrame(ambientRafId);
+          ambientRafId = null;
+        }
+        if (ambientCtx && ambientCanvas) {
+          ambientCtx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+        }
+        return;
+      }
+      if (ambientRafId === null) {
+        ambientRafId = window.requestAnimationFrame(tickAmbient);
+      }
+    }
+
+    function tickSparkles() {
+      if (!sparkleCtx || !sparkleCanvas) {
+        sparkleRafId = null;
+        return;
+      }
+      sparkleCtx.clearRect(0, 0, sparkleCanvas.width, sparkleCanvas.height);
+      for (var j = bursts.length - 1; j >= 0; j--) {
+        var p = bursts[j];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.02;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          bursts.splice(j, 1);
+          continue;
+        }
+        sparkleCtx.beginPath();
+        sparkleCtx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+        sparkleCtx.fillStyle = (p.rose ? 'rgba(255, 200, 214, ' : 'rgba(255, 232, 208, ') + (p.life * 0.85).toFixed(3) + ')';
+        sparkleCtx.fill();
+      }
+
+      if (bursts.length > 0 && !document.hidden) {
+        sparkleRafId = window.requestAnimationFrame(tickSparkles);
+      } else {
+        if (bursts.length === 0) {
+          sparkleCtx.clearRect(0, 0, sparkleCanvas.width, sparkleCanvas.height);
+        }
+        sparkleRafId = null;
+      }
+    }
+
     function spawnBurst(originX, originY, count) {
-      if (reducedMotion || !sparkleCanvas) return;
+      if (reducedMotion || !sparkleCanvas || !sparkleCtx) return;
+      if (sparkleCanvas.width === 0 && stage) {
+        sparkleCanvas.width = stage.clientWidth;
+        sparkleCanvas.height = stage.clientHeight;
+      }
       var cx = typeof originX === 'number' ? originX : sparkleCanvas.width * 0.5;
       var cy = typeof originY === 'number' ? originY : sparkleCanvas.height * 0.5;
       var n = count || 26;
@@ -140,50 +214,13 @@
           vy: Math.sin(angle) * speed - 0.4,
           r: 1.4 + Math.random() * 2.6,
           life: 1,
-          decay: 0.015 + Math.random() * 0.018
+          decay: 0.015 + Math.random() * 0.018,
+          rose: i % 2 === 0
         });
       }
-    }
-
-    function tick() {
-      if (ambientCtx && ambientCanvas) {
-        ambientCtx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
-        for (var i = 0; i < fireflies.length; i++) {
-          var f = fireflies[i];
-          f.x += f.vx;
-          f.y += f.vy;
-          f.phase += 0.025;
-          if (f.y < -10) f.y = ambientCanvas.height + 10;
-          if (f.x < -10) f.x = ambientCanvas.width + 10;
-          if (f.x > ambientCanvas.width + 10) f.x = -10;
-          var alpha = 0.22 + 0.35 * (0.5 + 0.5 * Math.sin(f.phase));
-          ambientCtx.beginPath();
-          ambientCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ambientCtx.fillStyle = 'rgba(255, 230, 163, ' + alpha.toFixed(3) + ')';
-          ambientCtx.fill();
-        }
+      if (sparkleRafId === null && !document.hidden) {
+        sparkleRafId = window.requestAnimationFrame(tickSparkles);
       }
-
-      if (sparkleCtx && sparkleCanvas) {
-        sparkleCtx.clearRect(0, 0, sparkleCanvas.width, sparkleCanvas.height);
-        for (var j = bursts.length - 1; j >= 0; j--) {
-          var p = bursts[j];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.02;
-          p.life -= p.decay;
-          if (p.life <= 0) {
-            bursts.splice(j, 1);
-            continue;
-          }
-          sparkleCtx.beginPath();
-          sparkleCtx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
-          sparkleCtx.fillStyle = 'rgba(255, 232, 168, ' + (p.life * 0.85).toFixed(3) + ')';
-          sparkleCtx.fill();
-        }
-      }
-
-      rafId = window.requestAnimationFrame(tick);
     }
 
     function start() {
@@ -191,7 +228,13 @@
       resizeCanvases();
       initFireflies();
       window.addEventListener('resize', resizeCanvases);
-      if (!rafId) rafId = window.requestAnimationFrame(tick);
+      document.addEventListener('visibilitychange', function () {
+        syncAmbientLoop();
+        if (!document.hidden && bursts.length > 0 && sparkleRafId === null) {
+          sparkleRafId = window.requestAnimationFrame(tickSparkles);
+        }
+      });
+      syncAmbientLoop();
     }
 
     return {
@@ -268,230 +311,366 @@
     }
   }
 
-  function preloadAround(index) {
-    [index, index + 1].forEach(function (idx) {
-      var vid = videos[idx];
-      if (!vid) return;
-      if (vid.preload !== 'auto') {
-        vid.preload = 'auto';
-        if (vid.readyState === 0) {
-          vid.load();
-        }
-      }
-    });
-  }
-
   function sparkleCanvasReady() {
     return stage && stage.clientWidth > 0;
   }
 
-  /* -------------------- Zero-Pause Video Transition Engine -------------------- */
-  function waitForFirstFrame(video, fallbackMs, callback) {
-    var done = false;
-    function finish() {
-      if (done) return;
-      done = true;
-      video.removeEventListener('playing', onEvent);
-      video.removeEventListener('timeupdate', onEvent);
-      callback();
-    }
-    function onEvent() {
-      finish();
-    }
-    if (typeof video.requestVideoFrameCallback === 'function') {
-      video.requestVideoFrameCallback(finish);
-      window.setTimeout(finish, fallbackMs);
+  function hideCoverPoster() {
+    if (state.coverHidden || !coverPoster) return;
+    state.coverHidden = true;
+    coverPoster.classList.add('is-hidden');
+  }
+
+  function scheduleCoverHideOnFirstFrame() {
+    if (state.coverHidden || !storyVideo) return;
+    if (typeof storyVideo.requestVideoFrameCallback === 'function') {
+      storyVideo.requestVideoFrameCallback(function () {
+        hideCoverPoster();
+      });
+      window.setTimeout(hideCoverPoster, 350);
     } else {
-      video.addEventListener('playing', onEvent);
-      video.addEventListener('timeupdate', onEvent);
-      window.setTimeout(finish, fallbackMs);
+      window.setTimeout(hideCoverPoster, 220);
     }
   }
 
-  function stopEndWatcher() {
-    if (state.endWatchRaf !== null) {
-      window.cancelAnimationFrame(state.endWatchRaf);
-      state.endWatchRaf = null;
-    }
+  /* -------------------- Preloader Engine -------------------- */
+  function preloadImage(src) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      var finished = false;
+      function done() {
+        if (finished) return;
+        finished = true;
+        resolve();
+      }
+      img.onload = function () {
+        if (typeof img.decode === 'function') {
+          img.decode().then(done).catch(done);
+        } else {
+          done();
+        }
+      };
+      img.onerror = done;
+      img.src = src;
+      window.setTimeout(done, 2500);
+    });
   }
 
-  function clearPrewarmTimer() {
-    if (state.prewarmTimer !== null) {
-      window.clearTimeout(state.prewarmTimer);
-      state.prewarmTimer = null;
+  function preloadFonts() {
+    if (!document.fonts || !document.fonts.ready) {
+      return Promise.resolve();
     }
+    return Promise.race([
+      document.fonts.ready.catch(function () {}),
+      new Promise(function (resolve) {
+        window.setTimeout(resolve, 1500);
+      })
+    ]);
   }
 
-  function schedulePrewarm(nextIdx, token) {
-    clearPrewarmTimer();
-    if (nextIdx >= SCENES.length) return;
-    state.prewarmTimer = window.setTimeout(function () {
-      state.prewarmTimer = null;
-      if (token !== state.transitionToken || state.currentIndex === nextIdx) return;
-      if (state.handoffInFlightForToken === token) return;
+  function fetchWithProgress(url, mimeType, estimatedBytes, onProgress) {
+    return fetch(url).then(function (response) {
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status + ' al cargar ' + url);
+      }
+      var headerLen = parseInt(response.headers.get('content-length') || '0', 10);
+      var total = headerLen > 0 ? headerLen : estimatedBytes;
 
-      var nextVid = videos[nextIdx];
-      if (!nextVid) return;
-      nextVid.muted = true;
+      if (!response.body || typeof response.body.getReader !== 'function') {
+        return response.blob().then(function (blob) {
+          onProgress(1);
+          return blob;
+        });
+      }
 
-      var p;
-      try {
-        p = nextVid.play();
-      } catch (e) {
+      var reader = response.body.getReader();
+      var chunks = [];
+      var received = 0;
+
+      function readChunk() {
+        return reader.read().then(function (result) {
+          if (result.done) {
+            onProgress(1);
+            return new Blob(chunks, { type: mimeType });
+          }
+          chunks.push(result.value);
+          received += result.value.byteLength;
+          if (total > 0) {
+            onProgress(Math.min(0.99, received / total));
+          }
+          return readChunk();
+        });
+      }
+
+      return readChunk();
+    });
+  }
+
+  function waitForMediaReady(mediaEl, timeoutMs) {
+    return new Promise(function (resolve) {
+      if (!mediaEl || mediaEl.readyState >= 2) {
+        resolve();
         return;
       }
-      if (p && typeof p.then === 'function') {
-        p.then(function () {
-          if (token !== state.transitionToken || state.currentIndex === nextIdx || state.handoffInFlightForToken === token) {
-            return;
-          }
-          nextVid.pause();
-          try {
-            nextVid.currentTime = 0;
-          } catch (e) {}
-        }).catch(function () {});
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        mediaEl.removeEventListener('loadeddata', finish);
+        mediaEl.removeEventListener('canplay', finish);
+        mediaEl.removeEventListener('error', finish);
+        resolve();
       }
-    }, 450);
+      mediaEl.addEventListener('loadeddata', finish);
+      mediaEl.addEventListener('canplay', finish);
+      mediaEl.addEventListener('error', finish);
+      window.setTimeout(finish, timeoutMs);
+    });
   }
 
-  function playWithAudioFallback(video, token, forceMuted) {
-    video.muted = forceMuted ? true : state.isMuted;
+  function revokeBlobUrls() {
+    if (state.videoBlobUrl) {
+      URL.revokeObjectURL(state.videoBlobUrl);
+      state.videoBlobUrl = null;
+    }
+    if (state.audioBlobUrl) {
+      URL.revokeObjectURL(state.audioBlobUrl);
+      state.audioBlobUrl = null;
+    }
+  }
+
+  function preloadExperience() {
+    if (!preloader) {
+      state.ready = true;
+      return;
+    }
+
+    var buckets = { cover: 0, video: 0, audio: 0, fonts: 0 };
+    var maxPct = 0;
+    btnPreloaderRetry.hidden = true;
+
+    function updateProgress(customStatus) {
+      var rawPct = Math.round(
+        buckets.cover * 5 +
+        buckets.video * 80 +
+        buckets.audio * 12 +
+        buckets.fonts * 3
+      );
+      if (rawPct > maxPct) maxPct = rawPct;
+      var pct = Math.min(100, Math.max(0, maxPct));
+
+      if (preloaderBarFill) preloaderBarFill.style.width = pct + '%';
+      if (preloaderProgressbar) preloaderProgressbar.setAttribute('aria-valuenow', String(pct));
+      if (preloaderPercent) preloaderPercent.textContent = pct + '%';
+
+      if (preloaderStatus) {
+        if (customStatus) {
+          preloaderStatus.textContent = customStatus;
+        } else if (pct < 25) {
+          preloaderStatus.textContent = 'Abriendo el bosque encantado...';
+        } else if (pct < 65) {
+          preloaderStatus.textContent = 'Cargando las escenas mágicas...';
+        } else if (pct < 92) {
+          preloaderStatus.textContent = 'Preparando la música del cuento...';
+        } else if (pct < 100) {
+          preloaderStatus.textContent = 'Últimos toques de magia...';
+        } else {
+          preloaderStatus.textContent = '¡Todo listo!';
+        }
+      }
+    }
+
+    function finishPreload() {
+      buckets.cover = 1;
+      buckets.video = 1;
+      buckets.audio = 1;
+      buckets.fonts = 1;
+      updateProgress('¡Todo listo!');
+      state.ready = true;
+
+      window.setTimeout(function () {
+        preloader.classList.add('is-hidden');
+        window.setTimeout(function () {
+          preloader.hidden = true;
+        }, 480);
+      }, 250);
+    }
+
+    updateProgress('Preparando el libro mágico...');
+
+    // Direct media element fallback for file:// protocol
+    if (window.location.protocol === 'file:') {
+      storyVideo.src = STORY_VIDEO_SRC;
+      storyVideo.load();
+      if (bgMusic) {
+        bgMusic.src = BG_MUSIC_SRC;
+        bgMusic.load();
+      }
+      Promise.all([
+        preloadImage(COVER_IMG_SRC).then(function () {
+          buckets.cover = 1;
+          buckets.video = 0.35;
+          updateProgress();
+        }),
+        preloadFonts().then(function () {
+          buckets.fonts = 1;
+          updateProgress();
+        }),
+        waitForMediaReady(storyVideo, 2500).then(function () {
+          buckets.video = 1;
+          buckets.audio = 1;
+          updateProgress();
+        })
+      ]).then(finishPreload);
+      return;
+    }
+
+    revokeBlobUrls();
+
+    var coverTask = preloadImage(COVER_IMG_SRC).then(function () {
+      buckets.cover = 1;
+      updateProgress();
+    });
+
+    var fontsTask = preloadFonts().then(function () {
+      buckets.fonts = 1;
+      updateProgress();
+    });
+
+    var videoTask = fetchWithProgress(STORY_VIDEO_SRC, 'video/mp4', VIDEO_ESTIMATED_BYTES, function (ratio) {
+      buckets.video = ratio;
+      updateProgress();
+    }).then(function (blob) {
+      state.videoBlobUrl = URL.createObjectURL(blob);
+      storyVideo.src = state.videoBlobUrl;
+      storyVideo.load();
+      return waitForMediaReady(storyVideo, 1200);
+    });
+
+    var audioTask = fetchWithProgress(BG_MUSIC_SRC, 'audio/mpeg', AUDIO_ESTIMATED_BYTES, function (ratio) {
+      buckets.audio = ratio;
+      updateProgress();
+    }).then(function (blob) {
+      if (bgMusic) {
+        state.audioBlobUrl = URL.createObjectURL(blob);
+        bgMusic.src = state.audioBlobUrl;
+        bgMusic.load();
+      }
+    }).catch(function () {
+      if (bgMusic) {
+        bgMusic.src = BG_MUSIC_SRC;
+        bgMusic.load();
+      }
+      buckets.audio = 1;
+      updateProgress();
+    });
+
+    Promise.all([coverTask, fontsTask, videoTask, audioTask])
+      .then(finishPreload)
+      .catch(function () {
+        if (preloaderStatus) {
+          preloaderStatus.textContent = 'No se pudo descargar el cuento. Verifica tu conexión.';
+        }
+        if (btnPreloaderRetry) {
+          btnPreloaderRetry.hidden = false;
+        }
+      });
+  }
+
+  /* -------------------- Single-Video Playback Engine -------------------- */
+  function getSceneIndexForTime(t) {
+    var checkTime = t + 0.06;
+    for (var i = SCENES.length - 1; i >= 0; i--) {
+      if (checkTime >= SCENES[i].start) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  function stopTimelineSync() {
+    if (state.syncRaf !== null) {
+      window.cancelAnimationFrame(state.syncRaf);
+      state.syncRaf = null;
+    }
+  }
+
+  function syncSceneFromTime() {
+    if (!storyVideo || !state.started || state.isEnded) return;
+    if (storyVideo.seeking) return;
+
+    var currentT = storyVideo.currentTime || 0;
+    if (state.seekTargetIndex !== null) {
+      var targetStart = SCENES[state.seekTargetIndex].start;
+      if (Math.abs(currentT - targetStart) > 0.35) {
+        return;
+      }
+      state.seekTargetIndex = null;
+    }
+
+    var detected = getSceneIndexForTime(currentT);
+    if (detected !== state.currentIndex) {
+      state.currentIndex = detected;
+      if (detected > state.maxReached) {
+        state.maxReached = detected;
+      }
+      updateHud();
+      if (sparkleCanvasReady()) {
+        SparkleEngine.spawnBurst(
+          stage.clientWidth * 0.5,
+          stage.clientHeight * 0.48,
+          detected === SCENES.length - 1 ? 36 : 22
+        );
+      }
+    }
+  }
+
+  function startTimelineSync() {
+    stopTimelineSync();
+    function loop() {
+      if (!storyVideo || storyVideo.paused || storyVideo.ended || !state.started) {
+        state.syncRaf = null;
+        return;
+      }
+      syncSceneFromTime();
+      state.syncRaf = window.requestAnimationFrame(loop);
+    }
+    state.syncRaf = window.requestAnimationFrame(loop);
+  }
+
+  function playStoryVideo() {
+    if (!storyVideo) return;
+    storyVideo.volume = VIDEO_SFX_VOLUME;
+    storyVideo.muted = state.isMuted;
+
     var playPromise;
     try {
-      playPromise = video.play();
+      playPromise = storyVideo.play();
     } catch (err) {
       playPromise = Promise.reject(err);
     }
 
     if (playPromise && typeof playPromise.then === 'function') {
-      return playPromise.catch(function (err) {
-        if (token !== state.transitionToken) return;
-        if (!forceMuted && !state.isMuted && (err.name === 'NotAllowedError' || err.name === 'AbortError')) {
+      playPromise.catch(function (err) {
+        if (!state.isMuted && err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) {
           state.isMuted = true;
-          video.muted = true;
+          storyVideo.muted = true;
           if (bgMusic) bgMusic.muted = true;
           updateMuteUI();
           showToast('Sonido silenciado — toca el icono de sonido para activar');
-          return video.play().catch(function () {});
+          try {
+            var retry = storyVideo.play();
+            if (retry && typeof retry.catch === 'function') retry.catch(function () {});
+          } catch (e) {}
         }
       });
     }
-    return Promise.resolve();
-  }
-
-  function maybeSeamlessHandoff(idx) {
-    if (idx >= SCENES.length - 1) return false;
-    if (state.currentIndex !== idx || state.handoffInFlightForToken === state.transitionToken) return false;
-    var vid = videos[idx];
-    var nextVid = videos[idx + 1];
-    if (!vid || !nextVid || !vid.duration || isNaN(vid.duration)) return false;
-
-    if (vid.duration - vid.currentTime <= 0.22 && nextVid.readyState >= 2) {
-      state.handoffInFlightForToken = state.transitionToken;
-      stopEndWatcher();
-      seamlessTransitionTo(idx + 1);
-      return true;
-    }
-    return false;
-  }
-
-  function startEndWatcher(idx, token) {
-    stopEndWatcher();
-    if (idx >= SCENES.length - 1) return;
-
-    function check() {
-      if (token !== state.transitionToken || state.currentIndex !== idx) {
-        state.endWatchRaf = null;
-        return;
-      }
-      if (maybeSeamlessHandoff(idx)) {
-        return;
-      }
-      state.endWatchRaf = window.requestAnimationFrame(check);
-    }
-
-    state.endWatchRaf = window.requestAnimationFrame(check);
-  }
-
-  function seamlessTransitionTo(targetIndex) {
-    if (targetIndex < 0 || targetIndex >= SCENES.length) return;
-
-    stopEndWatcher();
-    clearPrewarmTimer();
-    state.transitionToken += 1;
-    var token = state.transitionToken;
-
-    var prevIndex = state.currentIndex;
-    var prevVideo = videos[prevIndex];
-    var targetVideo = videos[targetIndex];
-
-    // Pause only unrelated videos; keep prevVideo running until targetVideo renders frame 0
-    videos.forEach(function (v, i) {
-      if (i !== targetIndex && i !== prevIndex) {
-        v.pause();
-        v.classList.remove('is-active', 'is-previous');
-      }
-    });
-
-    if (prevIndex !== targetIndex && prevVideo) {
-      prevVideo.classList.add('is-previous');
-    }
-
-    state.currentIndex = targetIndex;
-    if (targetIndex > state.maxReached) {
-      state.maxReached = targetIndex;
-    }
-    state.isEnded = false;
-    updateHud();
-    preloadAround(targetIndex);
-
-    try {
-      if (targetVideo.currentTime >= 0.05) {
-        targetVideo.currentTime = 0;
-      }
-    } catch (e) {}
-
-    // Spin up targetVideo muted while prevVideo finishes its last frames
-    playWithAudioFallback(targetVideo, token, true);
-    startEndWatcher(targetIndex, token);
-    schedulePrewarm(targetIndex + 1, token);
-
-    waitForFirstFrame(targetVideo, 120, function () {
-      if (token !== state.transitionToken) return;
-      sceneLoader.hidden = true;
-
-      targetVideo.muted = state.isMuted;
-      if (prevIndex !== targetIndex && prevVideo) {
-        prevVideo.muted = true;
-        prevVideo.classList.remove('is-active');
-      }
-      targetVideo.classList.add('is-active');
-
-      if (sparkleCanvasReady()) {
-        SparkleEngine.spawnBurst(stage.clientWidth * 0.5, stage.clientHeight * 0.48, targetIndex === 5 ? 36 : 22);
-      }
-
-      if (prevIndex !== targetIndex && prevVideo) {
-        window.setTimeout(function () {
-          if (token !== state.transitionToken) return;
-          prevVideo.pause();
-          prevVideo.classList.remove('is-previous');
-          try {
-            prevVideo.currentTime = 0;
-          } catch (e) {}
-        }, 90);
-      }
-    });
   }
 
   function goToScene(targetIndex, options) {
+    if (!state.ready) return;
     if (targetIndex < 0 || targetIndex >= SCENES.length) return;
     var opts = options || {};
-
-    stopEndWatcher();
-    clearPrewarmTimer();
-    state.transitionToken += 1;
-    var token = state.transitionToken;
 
     if (!state.started) {
       state.started = true;
@@ -502,64 +681,40 @@
       }, 320);
     }
 
-    var prevIndex = state.currentIndex;
-    var prevVideo = videos[prevIndex];
-    var targetVideo = videos[targetIndex];
-
-    videos.forEach(function (v, i) {
-      if (i !== targetIndex) {
-        v.pause();
-      }
-      if (i !== prevIndex && i !== targetIndex) {
-        v.classList.remove('is-active', 'is-previous');
-      }
-    });
-
-    if (prevIndex !== targetIndex && prevVideo) {
-      prevVideo.classList.add('is-previous');
-      prevVideo.classList.remove('is-active');
-    }
-
+    var targetTime = SCENES[targetIndex].start;
+    state.seekTargetIndex = targetIndex;
     state.currentIndex = targetIndex;
     if (targetIndex > state.maxReached) {
       state.maxReached = targetIndex;
     }
     state.isEnded = false;
     updateHud();
-    preloadAround(targetIndex);
 
-    sceneLoader.hidden = targetVideo.readyState >= 3;
-
-    try {
-      targetVideo.currentTime = 0;
-    } catch (e) {}
-
-    playWithAudioFallback(targetVideo, token, false);
-    startEndWatcher(targetIndex, token);
-    schedulePrewarm(targetIndex + 1, token);
-
-    waitForFirstFrame(targetVideo, 140, function () {
-      if (token !== state.transitionToken) return;
-      sceneLoader.hidden = true;
-      targetVideo.classList.add('is-active');
-
-      if (opts.triggerSparkles !== false && sparkleCanvasReady()) {
-        SparkleEngine.spawnBurst(stage.clientWidth * 0.5, stage.clientHeight * 0.48, targetIndex === 5 ? 36 : 24);
+    if (storyVideo.readyState >= 1) {
+      try {
+        storyVideo.currentTime = targetTime;
+      } catch (e) {
+        state.pendingSeekTime = targetTime;
       }
+    } else {
+      state.pendingSeekTime = targetTime;
+    }
 
-      if (prevIndex !== targetIndex && prevVideo) {
-        window.setTimeout(function () {
-          if (token !== state.transitionToken) return;
-          prevVideo.classList.remove('is-previous');
-          try {
-            prevVideo.currentTime = 0;
-          } catch (e) {}
-        }, 160);
-      }
-    });
+    sceneLoader.hidden = storyVideo.readyState >= 3;
+    playStoryVideo();
+    startTimelineSync();
+
+    if (opts.triggerSparkles !== false && sparkleCanvasReady()) {
+      SparkleEngine.spawnBurst(
+        stage.clientWidth * 0.5,
+        stage.clientHeight * 0.48,
+        targetIndex === SCENES.length - 1 ? 36 : 24
+      );
+    }
   }
 
   function nextScene() {
+    if (!state.ready) return;
     if (!state.started) {
       goToScene(0, { triggerSparkles: true });
       return;
@@ -570,77 +725,82 @@
   }
 
   function prevScene() {
-    if (!state.started) return;
+    if (!state.ready || !state.started) return;
     if (state.currentIndex > 0) {
       goToScene(state.currentIndex - 1, { triggerSparkles: true });
     }
   }
 
   function replayCurrentScene() {
+    if (!state.ready) return;
     goToScene(state.currentIndex, { triggerSparkles: true });
   }
 
   /* -------------------- Video Events -------------------- */
-  videos.forEach(function (video, idx) {
-    video.volume = VIDEO_SFX_VOLUME;
-    if (idx === 0) {
-      video.addEventListener('loadedmetadata', function () {
-        if (!state.started) {
-          try {
-            video.currentTime = 0.01;
-          } catch (e) {}
-        }
-      });
-    }
+  if (storyVideo) {
+    storyVideo.volume = VIDEO_SFX_VOLUME;
 
-    video.addEventListener('waiting', function () {
-      if (state.started && state.currentIndex === idx) {
+    storyVideo.addEventListener('loadedmetadata', function () {
+      if (state.pendingSeekTime !== null) {
+        var seekTo = state.pendingSeekTime;
+        state.pendingSeekTime = null;
+        try {
+          storyVideo.currentTime = seekTo;
+        } catch (e) {}
+      }
+    });
+
+    storyVideo.addEventListener('seeked', function () {
+      state.seekTargetIndex = null;
+      syncSceneFromTime();
+    });
+
+    storyVideo.addEventListener('waiting', function () {
+      if (state.started && !state.isEnded) {
         sceneLoader.hidden = false;
       }
     });
 
-    video.addEventListener('canplay', function () {
-      if (state.currentIndex === idx) {
-        sceneLoader.hidden = true;
+    storyVideo.addEventListener('canplay', function () {
+      sceneLoader.hidden = true;
+    });
+
+    storyVideo.addEventListener('playing', function () {
+      sceneLoader.hidden = true;
+      scheduleCoverHideOnFirstFrame();
+      startTimelineSync();
+    });
+
+    storyVideo.addEventListener('pause', function () {
+      stopTimelineSync();
+    });
+
+    storyVideo.addEventListener('timeupdate', function () {
+      if (!state.coverHidden && state.started && storyVideo.currentTime > 0.02) {
+        hideCoverPoster();
+      }
+      syncSceneFromTime();
+    });
+
+    storyVideo.addEventListener('ended', function () {
+      stopTimelineSync();
+      state.seekTargetIndex = null;
+      state.currentIndex = SCENES.length - 1;
+      state.maxReached = SCENES.length - 1;
+      state.isEnded = true;
+      updateHud();
+      if (sparkleCanvasReady()) {
+        SparkleEngine.spawnBurst(stage.clientWidth * 0.5, stage.clientHeight * 0.25, 34);
       }
     });
 
-    video.addEventListener('playing', function () {
-      if (state.currentIndex === idx) {
-        sceneLoader.hidden = true;
+    storyVideo.addEventListener('error', function () {
+      sceneLoader.hidden = true;
+      if (state.started) {
+        showToast('No se pudo reproducir el video');
       }
     });
-
-    video.addEventListener('timeupdate', function () {
-      maybeSeamlessHandoff(idx);
-    });
-
-    video.addEventListener('ended', function () {
-      if (state.currentIndex !== idx) return;
-      stopEndWatcher();
-
-      if (idx === SCENES.length - 1) {
-        state.isEnded = true;
-        updateHud();
-        if (sparkleCanvasReady()) {
-          SparkleEngine.spawnBurst(stage.clientWidth * 0.5, stage.clientHeight * 0.25, 34);
-        }
-        return;
-      }
-
-      if (state.handoffInFlightForToken !== state.transitionToken) {
-        state.handoffInFlightForToken = state.transitionToken;
-        seamlessTransitionTo(idx + 1);
-      }
-    });
-
-    video.addEventListener('error', function () {
-      if (state.currentIndex === idx) {
-        sceneLoader.hidden = true;
-        showToast('No se pudo cargar la escena ' + (idx + 1));
-      }
-    });
-  });
+  }
 
   /* -------------------- Modal, Clipboard & ICS -------------------- */
   function openModal() {
@@ -687,8 +847,10 @@
       'BEGIN:VEVENT',
       'UID:gabriella-primer-anito@bosqueencantado',
       'SUMMARY:Primer Añito de Gabriella — El Bosque Encantado',
-      'DESCRIPTION:¡Estás invitado al Bosque Encantado de Gabriella! Dress Code: Un toque de magia. RSVP: 555-1234',
-      'LOCATION:Jardín Mágico de Eventos, Av. del Bosque #742',
+      'DESCRIPTION:¡Estás invitado al Bosque Encantado de Gabriella! Dress Code: Un toque de magia. Ubicación: ' + LOCATION_URL,
+      'LOCATION:Villa Cami',
+      'URL:' + LOCATION_URL,
+      'GEO:6.3930247;-75.4687968',
       'DTSTART:20260314T160000',
       'DTEND:20260314T190000',
       'END:VEVENT',
@@ -710,18 +872,25 @@
   }
 
   /* -------------------- Controls & Gestures -------------------- */
+  if (btnPreloaderRetry) {
+    btnPreloaderRetry.addEventListener('click', preloadExperience);
+  }
+
   btnStart.addEventListener('click', function () {
+    if (!state.ready) return;
     startBgMusic(false);
     goToScene(0, { triggerSparkles: true });
   });
 
   btnReplayAll.addEventListener('click', function () {
+    if (!state.ready) return;
     startBgMusic(true);
     goToScene(0, { triggerSparkles: true });
   });
 
   dots.forEach(function (dot) {
     dot.addEventListener('click', function () {
+      if (!state.ready) return;
       var target = parseInt(dot.getAttribute('data-scene'), 10);
       if (!isNaN(target)) {
         goToScene(target, { triggerSparkles: true });
@@ -731,9 +900,8 @@
 
   btnMute.addEventListener('click', function () {
     state.isMuted = !state.isMuted;
-    var activeVid = videos[state.currentIndex];
-    if (activeVid) {
-      activeVid.muted = state.isMuted;
+    if (storyVideo) {
+      storyVideo.muted = state.isMuted;
     }
     if (bgMusic) {
       bgMusic.muted = state.isMuted;
@@ -762,6 +930,18 @@
   btnCopyDetails.addEventListener('click', copyInvitation);
   btnDownloadIcs.addEventListener('click', downloadICS);
 
+  // Resume playback cleanly if iOS paused video (e.g. after backgrounding or call)
+  stage.addEventListener('click', function (e) {
+    if (!state.ready || !state.started || state.isEnded || !rsvpModal.hidden) return;
+    if (e.target && e.target.closest && e.target.closest('button, a')) return;
+    if (storyVideo && storyVideo.paused) {
+      playStoryVideo();
+      if (!state.isMuted && bgMusic && bgMusic.paused) {
+        startBgMusic(false);
+      }
+    }
+  });
+
   // Touch swipe navigation
   var touchStartX = 0;
   var touchStartY = 0;
@@ -772,7 +952,7 @@
   }, { passive: true });
 
   stage.addEventListener('touchend', function (e) {
-    if (!rsvpModal.hidden || !e.changedTouches || e.changedTouches.length !== 1) return;
+    if (!state.ready || !rsvpModal.hidden || !e.changedTouches || e.changedTouches.length !== 1) return;
     var dx = e.changedTouches[0].clientX - touchStartX;
     var dy = e.changedTouches[0].clientY - touchStartY;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
@@ -798,6 +978,8 @@
       return;
     }
 
+    if (!state.ready) return;
+
     var tag = document.activeElement ? document.activeElement.tagName : '';
     var onControl = tag === 'BUTTON' || tag === 'A';
 
@@ -814,6 +996,8 @@
     }
   });
 
+  window.addEventListener('pagehide', revokeBlobUrls);
+
   // Init
   if (bgMusic) {
     bgMusic.volume = BG_MUSIC_VOLUME;
@@ -821,4 +1005,5 @@
   updateMuteUI();
   updateHud();
   SparkleEngine.start();
+  preloadExperience();
 })();
